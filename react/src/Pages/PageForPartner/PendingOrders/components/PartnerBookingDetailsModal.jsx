@@ -1,0 +1,106 @@
+import React from 'react';
+import { useNavigate } from 'react-router';
+import axiosInstance from '../../../../axiosInstance/axios';
+import { toast } from 'react-toastify';
+
+const PartnerbookingDetailsModal = ({ booking, onClose, onStatusUpdate,refresh }) => {
+    if (!booking) return null;
+
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'A': return 'text-green-600';
+            case 'R': return 'text-red-600';
+            case 'P': return 'text-yellow-600';
+            case 'C': return 'text-yellow-600';
+            default: return 'text-yellow-600';
+        }
+    };
+
+    const getStatusText = (status) => {
+        switch (status) {
+            case 'A': return 'Accepted';
+            case 'R': return 'Rejected';
+            case 'P': return 'Pending';
+            case 'C': return 'Completed';
+            default: return 'pending';
+        }
+    };
+
+    return (
+        <div 
+            className="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4"
+            onClick={onClose}
+        >
+            <div 
+                className="bg-white rounded-xl shadow-2xl w-full max-w-sm sm:max-w-lg"
+                onClick={e => e.stopPropagation()}
+            >
+                <div className="p-4 sm:p-6">
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 border-b pb-2">
+                        Review Partner Request
+                    </h3>
+                    
+                    <div className="space-y-3 mb-6">
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">ID:</span>
+                            <span className="text-gray-900 font-medium"> #{booking.id}</span>
+                        </p>
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">Name:</span>
+                            <span className="text-gray-900 font-medium">{booking.user.username}</span>
+                        </p>
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">Email:</span>
+                            <span className="text-primary truncate ml-2 font-medium">{booking.user.email}</span>
+                        </p>
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">Date:</span>
+                            <span className="text-primary truncate ml-2 font-medium">{booking.date}</span>
+                        </p>
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">Time:</span>
+                            <span className="text-primary truncate ml-2 font-medium">{booking.time_slot}</span>
+                        </p>
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">Location:</span>
+                            <span className="text-primary truncate ml-2 font-medium">{booking.street_name},{booking.city},{booking.pincode}</span>
+                        </p>
+                        <p className="text-sm flex justify-between">
+                            <span className="font-semibold text-gray-600">Current Status:</span>
+                            <span className={`font-bold capitalize ${getStatusColor(booking.status)}`}>
+                                {getStatusText(booking.status)}
+                            </span>
+                        </p>
+                    </div>
+
+                    <div className="flex justify-end space-x-3 pt-4 border-t">
+                        <button 
+                            onClick={onClose}
+                    
+                            className="py-2 px-4 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300"
+                        >
+                            Close
+                        </button>
+
+                        <button 
+                            onClick={()=>{
+                                axiosInstance.patch(`api/bookings/partner-bookings-update/${booking.id}/`,{ status: `C`})
+                                .then(res=>{
+                                    refresh(prev=>!prev)
+                                    onClose()
+                                })
+                                .catch(err=>toast.error(err.response?.data?.error?.message || 'Failed to update booking.'))
+                            }}
+                            className="py-2 px-4 bg-green-500 text-white rounded-lg text-sm hover:bg-green-600 transition"
+                        >
+                            Mark as Conmpleted
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default PartnerbookingDetailsModal;
